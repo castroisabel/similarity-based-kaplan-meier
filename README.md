@@ -28,12 +28,36 @@ To run this project, you need:
 
 ## Setting Up the Environment
 
-Follow these steps to set up your environment and install the required dependencies:
+The pinned dependencies (numpy 1.25, scipy 1.11) have no wheels for Python 3.12
+or newer, so the environment must be built on Python 3.10. Using
+[uv](https://github.com/astral-sh/uv), which fetches the interpreter for you:
 
 ```bash
-python 3 -m venv .env
-source .env/bin/activate
-pip freeze install -r requirements.txt
+uv venv --python 3.10
+uv pip install -r requirements.txt
+```
+
+If you already have a Python 3.10 interpreter on your `PATH`, the standard
+library works just as well:
+
+```bash
+python3.10 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+The notebooks additionally require a Jupyter kernel, which is not part of
+`requirements.txt`:
+
+```bash
+uv pip install jupyterlab ipykernel
+```
+
+Because the notebooks resolve the package via `sys.path.append('../src')`, run
+Jupyter from inside the `notebooks/` directory:
+
+```bash
+cd notebooks && jupyter lab
 ```
 
 ## Dataset: German Credit (CREDIT)
@@ -44,29 +68,39 @@ The German Credit dataset, originally provided by Professor Dr. Hans Hofmann fro
 |--------------|-----------------|--------------------------|--------------------|
 | CREDIT       | 1000            | 17                       | 30.0%             |
 
-Details of the dataset features are outlined in the table below.
+Details of the dataset features are outlined in the table below. The **Type**
+column follows the three-way split used by the distance function: quantitative
+($m_1 = 6$), nominal categorical ($m_2 = 6$) and ordinal categorical
+($m_3 = 5$), totalling the $m = 17$ covariates. `duration` and `full_repaid` are
+the survival time and the failure indicator, not covariates, and are dropped
+before fitting.
+
+Nominal covariates contribute only a match/mismatch indicator to the distance,
+whereas ordinal covariates are integer-coded and contribute a squared difference
+normalised by the covariate range, which treats adjacent levels as equally
+spaced.
 
 | **Variable**              | **Type**       | **Description**                                                                 |
 |----------------------------|----------------|---------------------------------------------------------------------------------|
-| `duration`                | Numeric        | Duration in months                                                             |
-| `full_repaid`             | Categorical    | Specifies whether the loan was fully repaid                                    |
-| `age`                     | Numeric        | Borrower's age (in years)                                                      |
-| `foreign_worker`          | Categorical    | Indicates whether the borrower is a foreign worker                             |
-| `personal_status`         | Categorical    | Gender and marital status                                                      |
-| `people_liable`           | Numeric        | Number of dependents                                                           |
-| `telephone`               | Categorical    | Indicates whether the borrower has a telephone                                 |
-| `employment_years`        | Categorical    | Years (in intervals) at the current job                                        |
-| `job`                     | Categorical    | Employment status                                                              |
-| `housing`                 | Categorical    | Borrower's housing situation                                                   |
-| `present_residence`       | Numeric        | Years at the current residence                                                 |
-| `amount`                  | Numeric        | Loan amount                                                                    |
-| `installment_rate`        | Numeric        | Percentage of the loan amount charged by the lender to the borrower            |
-| `purpose`                 | Categorical    | Reason for obtaining a loan                                                    |
-| `checking_account_status` | Categorical    | Status of the checking account                                                 |
-| `credit_history`          | Categorical    | Borrower's credit history                                                      |
-| `number_of_credits`       | Numeric        | Number of existing credits with this bank                                      |
-| `savings_account_status`  | Categorical    | Status of the savings account                                                  |
-| `property`                | Categorical    | Type of valuable assets owned by the borrower                                  |
+| `duration`                | Time           | Duration in months                                                             |
+| `full_repaid`             | Event          | Specifies whether the loan was fully repaid                                    |
+| `age`                     | Quantitative   | Borrower's age (in years)                                                      |
+| `foreign_worker`          | Nominal        | Indicates whether the borrower is a foreign worker                             |
+| `personal_status`         | Nominal        | Gender and marital status                                                      |
+| `people_liable`           | Quantitative   | Number of dependents                                                           |
+| `telephone`               | Nominal        | Indicates whether the borrower has a telephone                                 |
+| `employment_years`        | Ordinal        | Years (in intervals) at the current job                                        |
+| `job`                     | Ordinal        | Employment status                                                              |
+| `housing`                 | Nominal        | Borrower's housing situation                                                   |
+| `present_residence`       | Quantitative   | Years at the current residence                                                 |
+| `amount`                  | Quantitative   | Loan amount                                                                    |
+| `installment_rate`        | Quantitative   | Percentage of the loan amount charged by the lender to the borrower            |
+| `purpose`                 | Nominal        | Reason for obtaining a loan                                                    |
+| `checking_account_status` | Ordinal        | Status of the checking account                                                 |
+| `credit_history`          | Ordinal        | Borrower's credit history                                                      |
+| `number_of_credits`       | Quantitative   | Number of existing credits with this bank                                      |
+| `savings_account_status`  | Ordinal        | Status of the savings account                                                  |
+| `property`                | Nominal        | Type of valuable assets owned by the borrower                                  |
 
 The data was preprocessed (see `notebooks/01.split_data.ipynb`) to remove columns with NaN values and convert ordinal categorical features into numerical rankings. The dataset was randomly split into $`70\%`$ for training and $`30\%`$ for testing, with $`20\%`$ of the training data used for validation.
 
