@@ -7,74 +7,72 @@ from sksurv.functions import StepFunction
 
 from utils import (
     _compute_similarity,
-    compute_survival_mean, 
-    compute_survival_function
+    compute_survival_mean
 )
+from utils.survival_analysis import _compute_survival_matrix
 
-def _calculate_log_likelihood(w, df, times, event, feature_types, similarity_fn, p, q):
+
+def _calculate_log_likelihood(w, df, times, event, feature_types, similarity_fn, p, q, legacy=False):
     """
-    Calculate the log-likelihood of the data given the weights.
+    Calculate the negative log-likelihood of the data given the weights.
+
+    Each failure contributes log[P(t_k | x_k)] = log[S(t_k^- | x_k)] +
+    log[h(t_k | x_k)], and each censored observation contributes
+    log[S(t_k | x_k)], where every curve is estimated by the SBKM with the
+    sample itself included in the risk set.
+
+    With legacy=True the term S(t_k^- | x_k) of a failure is replaced by
+    the value carried over from the previous observation in time order
+    (the survival of the last censored observation before t_k, or 1 if
+    there is none), which is what the original implementation computed.
     """
-    likelihood = np.zeros(df.shape[0])
+    similarity = _compute_similarity(w, df, df, feature_types, similarity_fn, p, q)
+    unique_times, inverse, hazard, survival = _compute_survival_matrix(similarity, times, event)
 
-    for i in range(df.shape[0]):
-        X = df[i]
-        if event[i] == 1:
-            s = _compute_similarity(w, df, X, feature_types, similarity_fn, p, q)
-            survival_function = compute_survival_function(w, df, X, times, event, feature_types, similarity_fn, p, q)
+    rows = np.arange(df.shape[0])
+    own_hazard = hazard[rows, inverse]
+    own_survival = survival[rows, inverse]
+    previous_survival = np.where(inverse > 0, survival[rows, np.maximum(inverse - 1, 0)], 1.0)
 
-            time_i = times[i]
+    if legacy:
+        carried = np.empty(df.shape[0])
+        survival_before = 1.0
+        for i in range(df.shape[0]):
+            if event[i] == 0:
+                survival_before = own_survival[i]
+            carried[i] = survival_before
+        previous_survival = carried
 
-            for k in range(100):
-                if (i - k) <= 0:
-                    survival = 1
-                    break
-                else:
-                    if times[i - k] != time_i:
-                        time_indices = np.where(times == times[i - k])[0]
-                        survival = survival_function[time_indices[0]]
-                    break
-
-            num = np.sum(s * event * (times == time_i))
-            den = np.sum(s * (times >= time_i))
-            likelihood[i] = np.log((num / den) * survival)
-        
-        else:
-            time_i = times[i]
-            time_indices = np.where(times == time_i)[0]
-            survival = compute_survival_function(w, df, X, times, event, feature_types, similarity_fn, p, q)[time_indices[0]]
-            likelihood[i] = np.log(survival)
+    with np.errstate(divide='ignore', invalid='ignore'):
+        likelihood = np.where(event == 1,
+                              np.log(own_hazard * previous_survival),
+                              np.log(own_survival))
 
     return -np.sum(likelihood)
 
+
 def _calculate_concordance_index(w, df, times, event, feature_types, similarity_fn, p, q):
     """
-    Calculate the concordance index of the data given the weights.
+    Calculate the negative concordance index of the data given the weights.
     """
-    ev = np.empty(df.shape[0])
+    similarity = _compute_similarity(w, df, df, feature_types, similarity_fn, p, q)
+    unique_times, inverse, hazard, survival = _compute_survival_matrix(similarity, times, event)
+    ev = compute_survival_mean(survival, unique_times)
 
-    for i in range(df.shape[0]):
-        X = df[i]
-        survival_fn = compute_survival_function(w, df, X, times, event, feature_types, similarity_fn, p, q)
-        ev[i] = compute_survival_mean(survival_fn, times)
-    
     return -concordance_index(times, ev, event)
+
 
 def _calculate_brier_score(w, df, times, event, feature_types, similarity_fn, p, q):
     """
-    Calculate the brier score of the data given the weights.
+    Calculate the integrated brier score of the data given the weights.
     """
-    survs = np.empty((df.shape[0], len(times)))
+    similarity = _compute_similarity(w, df, df, feature_types, similarity_fn, p, q)
+    unique_times, inverse, hazard, survival = _compute_survival_matrix(similarity, times, event)
 
-    for i in range(df.shape[0]):
-        X = df[i]
-        sf = compute_survival_function(w, df, X, times, event, feature_types, similarity_fn, p, q)
-        survs[i, :] = sf
-
-    transformed_survs = np.array([StepFunction(times, surv) for surv in survs])
+    transformed_survs = np.array([StepFunction(unique_times, surv) for surv in survival])
     t = np.arange(times.min(), times.max())
     preds = np.asarray([transformed_surv(t) for transformed_surv in transformed_survs])
-    
+
     y_train = pd.DataFrame({'event': event, 'time': times}).to_records(index=False)
 
     return integrated_brier_score(y_train, y_train, preds, t)
