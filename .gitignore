@@ -167,3 +167,6 @@ data/results/legacy/
 # Results of the models that are not in the paper (07_baseline_models.py --extra)
 data/results/*/models_extra/
 data/results/*/models_*_extra/
+
+# macOS folder metadata
+.DS_Store
