@@ -411,5 +411,3 @@ CI and IBS on the test set, resampled with the same censoring rate as the traini
 | 0.3 | 0.752 (0.717, 0.783) | 0.140 (0.112, 0.170) |
 | 0.4 | 0.759 (0.723, 0.795) | 0.168 (0.134, 0.204) |
 | 0.5 | 0.740 (0.687, 0.778) | 0.205 (0.149, 0.266) |
-
-![CI and IBS of the SBKM for training samples with different censoring rates](data/results/exact/figures/credit-censoring-rate-matched.png)
