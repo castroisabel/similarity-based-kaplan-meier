@@ -57,21 +57,22 @@ def save(fig, name):
     print('saved', path)
 
 
-def metrics_by(data, x, xlabel, name, legend_loc='best'):
+def metrics_by(data, x, xlabel, name, legend_loc=('best', 'best')):
     """
     CI and IBS on the test set for each value of x and similarity function.
+    legend_loc gives the position of the legend in each of the two panels.
     """
     if data is None:
         print(f'{name}: no results yet')
         return
     fig, axes = plt.subplots(1, 2, figsize=(18, 8))
-    sns.boxplot(ax=axes[0], data=data, x=x, y='Test CI', hue='s', palette=SIMILARITY_COLORS, fill=True, gap=.1, linewidth=2, whis=WHISKERS)
+    sns.boxplot(ax=axes[0], data=data, x=x, y='Test CI', hue='s', hue_order=['EX', 'FR'], palette=SIMILARITY_COLORS, fill=True, gap=.1, linewidth=2, whis=WHISKERS)
     axes[0].set_ylabel('CI')
-    sns.boxplot(ax=axes[1], data=data, x=x, y='Test BS', hue='s', palette=SIMILARITY_COLORS, fill=True, gap=.1, linewidth=2, whis=WHISKERS)
+    sns.boxplot(ax=axes[1], data=data, x=x, y='Test BS', hue='s', hue_order=['EX', 'FR'], palette=SIMILARITY_COLORS, fill=True, gap=.1, linewidth=2, whis=WHISKERS)
     axes[1].set_ylabel('IBS')
-    for ax in axes:
+    for ax, loc in zip(axes, legend_loc):
         ax.set_xlabel(xlabel)
-        legend = ax.legend(title=r'$s_w$', loc=legend_loc)
+        legend = ax.legend(title=r'$s_w$', loc=loc)
         legend.get_title().set_fontsize(22)
         ax.grid(False)
     save(fig, name)
@@ -145,9 +146,9 @@ metrics_by(concat([read('norm', f'{s.lower()}_{n}.csv', norm=n, s=s) for n in [1
 # Distance metric
 values = [0.25, 0.5, 1.0, 2.0, 4.0]
 metrics_by(concat([read('distance', f'wed_q{q}_{s.lower()}.csv', q=q, s=s) for q in values for s in ['EX', 'FR']]),
-           'q', r'$q$', 'q-ex-fr.png', legend_loc='upper right')
+           'q', r'$q$', 'q-ex-fr.png', legend_loc=('lower right', 'upper right'))
 metrics_by(concat([read('distance', f'wmd_p{p}_{s.lower()}.csv', p=p, s=s) for p in values for s in ['EX', 'FR']]),
-           'p', r'$p$', 'p-ex-fr.png')
+           'p', r'$p$', 'p-ex-fr.png', legend_loc=('lower right', 'upper left'))
 
 # Invariance of the estimated weights
 fits = train_valid_test('train_bootstrap', ['EX', 'FR'], 'credit-train-valid-test.png')
@@ -155,17 +156,34 @@ if fits is not None:
     weights(fits, 'credit-w1-w2.png')
 train_valid_test('train_bootstrap_250', ['EX'], 'credit-train-valid-test-250.png')
 
-# Censoring rate
-censored = concat([read('censored', f'{c}.csv', c=c) for c in [0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6]])
-if censored is not None:
+# Censoring rate: the rates are the ones of the last run of 10_censoring_rate.py
+def censoring_figure(prefix, name):
+    """
+    CI and IBS of the SBKM on the test set for each censoring rate of the
+    training sample.
+    """
+    summary = read('censored', 'summary.csv')
+    if summary is None:
+        print(f'{name}: no results yet')
+        return
+    data = concat([read('censored', f'{prefix}{c}.csv', c=c) for c in summary['censoring_rate']])
+    if data is None:
+        print(f'{name}: no results yet')
+        return
     fig, axes = plt.subplots(1, 2, figsize=(22, 8))
-    sns.boxplot(ax=axes[0], data=censored, x='c', y='Test CI', fill=False, gap=.2, linewidth=1.5, whis=WHISKERS, color='black')
+    sns.boxplot(ax=axes[0], data=data, x='c', y='Test CI', fill=False, gap=.2, linewidth=1.5, whis=WHISKERS, color='black')
     axes[0].set_ylabel('CI', fontsize=28)
-    sns.boxplot(ax=axes[1], data=censored, x='c', y='Test BS', fill=False, gap=.2, linewidth=1.5, whis=WHISKERS, color='black')
+    sns.boxplot(ax=axes[1], data=data, x='c', y='Test BS', fill=False, gap=.2, linewidth=1.5, whis=WHISKERS, color='black')
     axes[1].set_ylabel('IBS', fontsize=28)
     for ax in axes:
         ax.set_xlabel('Censoring rate', fontsize=28)
         ax.tick_params(axis='x', labelsize=22)
         ax.tick_params(axis='y', labelsize=22)
         ax.grid(False)
-    save(fig, 'credit-censoring-rate.png')
+    save(fig, name)
+
+
+# Test set with the censoring rate of the original data (first version of the paper)
+censoring_figure('', 'credit-censoring-rate.png')
+# Test set resampled with the censoring rate of the training sample
+censoring_figure('matched_', 'credit-censoring-rate-matched.png')

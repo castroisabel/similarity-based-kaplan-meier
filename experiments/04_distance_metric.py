@@ -3,9 +3,10 @@ Distance metric (Tables `pesos_q`, `pesos_p` and `dmpxdep` of the paper):
 the weighted Euclidean distance raised to q, and the weighted Minkowski
 distance with exponent p, for the EX and FR similarity functions.
 
-Some combinations (EX with q = 4, EX with p < 1) make the similarity
-underflow to zero for distant pairs, which empties the weighted risk set
-and produces NaN. They are recorded as missing, as in the paper.
+With the EX function and p < 1 the distance grows so quickly that the
+similarity underflows to zero for distant pairs, which empties the weighted
+risk set of some individuals and produces NaN. These combinations are
+recorded as missing, as in the paper.
 """
 import os
 import warnings

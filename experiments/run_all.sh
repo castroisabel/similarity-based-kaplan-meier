@@ -13,6 +13,7 @@ run() {
 }
 
 run 00_toy_example.py "$@"
+run 01_covariate_selection.py "$@"
 run 02_weight_normalization.py "$@"
 run 03_estimated_failure_time.py "$@"
 run 04_distance_metric.py "$@"

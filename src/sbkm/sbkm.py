@@ -209,20 +209,36 @@ class SimilarityBasedKM():
         transformed_survs, evs = self._predict_test_set(X_test, estimated_time)
         return self._summary(transformed_survs, evs, np.asarray(T_test), np.asarray(E_test))
 
-    def bootstrap_summary(self, X_test, T_test, E_test, n_samples=200, seed=42, estimated_time='mean'):
+    def bootstrap_summary(self, X_test, T_test, E_test, n_samples=200, seed=42, estimated_time='mean', censoring_rate=None, size=None):
         """
         print_summary evaluated on n_samples bootstrap resamples of the test
         set. The survival curves are predicted once and resampled, which
         gives the same result as refitting print_summary on each resample.
+
+        If censoring_rate is given, censored and uncensored observations are
+        resampled separately (with replacement), so that every resample has
+        that proportion of censored observations. size is the number of
+        observations in each resample (default: the size of the test set).
         """
         T_test = np.asarray(T_test)
         E_test = np.asarray(E_test)
         transformed_survs, evs = self._predict_test_set(X_test, estimated_time)
+        if size is None:
+            size = len(T_test)
+
+        if censoring_rate is not None:
+            censored = np.where(E_test == 0)[0]
+            failures = np.where(E_test == 1)[0]
+            num_censored = round(size * censoring_rate)
 
         rng = np.random.RandomState(seed=seed)
         results = []
         for bootstrap_idx in range(n_samples):
-            idx = rng.choice(len(T_test), size=len(T_test), replace=True)
+            if censoring_rate is None:
+                idx = rng.choice(len(T_test), size=size, replace=True)
+            else:
+                idx = np.concatenate((rng.choice(censored, size=num_censored, replace=True),
+                                      rng.choice(failures, size=size - num_censored, replace=True)))
             results.append(self._summary(transformed_survs[idx], evs[idx], T_test[idx], E_test[idx]))
 
         return pd.concat(results, ignore_index=True)

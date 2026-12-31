@@ -1,19 +1,21 @@
 """
 Baseline models (Tables `metricasmodelos` and `metricasmodelos250` of the
-paper): the SBKM is compared with the Kaplan-Meier estimator, with the
-conditional Kaplan-Meier estimator of Beran (1981) and with models from
-scikit-survival and lifelines fitted on the same covariates and splits.
-Hyperparameters are the ones selected by grid search on the validation
-set in the original notebooks; pass --grid to run the grid search again.
-
-The Beran estimator uses an isotropic Gaussian kernel, that is, a single
-bandwidth for all covariates, selected on the validation set. It is the
-SBKM with the EX function and equal weights w_l = 1 / (2 h^2), so the
-comparison with the SBKM isolates the effect of estimating one weight per
-covariate by maximum likelihood.
+paper): the SBKM is compared with the Kaplan-Meier estimator and with
+models from scikit-survival and lifelines fitted on the same covariates
+and splits. Hyperparameters are the ones selected by grid search on the
+validation set in the original notebooks; pass --grid to run the grid
+search again.
 
 With --n 250 the models are fitted on the training subsample of size 250
 used in the sampling experiment (seed 2).
+
+With --extra the script also runs two models that are not in the paper:
+extra survival trees (EST) and the conditional Kaplan-Meier estimator of
+Beran (1981) with an isotropic Gaussian kernel (BERAN), that is, a single
+bandwidth for all covariates, selected on the validation set. The Beran
+estimator is the SBKM with the EX function and equal weights
+w_l = 1 / (2 h^2), so the comparison with the SBKM isolates the effect of
+estimating one weight per covariate by maximum likelihood.
 """
 import itertools
 import os
@@ -38,9 +40,12 @@ args = parse_args(__doc__,
                   n={'type': int, 'default': None, 'help': 'training subsample size (default: complete training set)'},
                   sample_seed={'type': int, 'default': 2, 'help': 'seed of the training subsample'},
                   grid={'action': 'store_true', 'help': 'run the grid search of the original notebooks'},
+                  extra={'action': 'store_true', 'help': 'also run the models that are not in the paper (BERAN and EST)'},
                   beran_criterion={'choices': ['ibs', 'ci'], 'default': 'ibs',
                                    'help': 'validation metric used to select the bandwidth of the Beran estimator'})
-output = results_dir(args, 'models' if args.n is None else f'models_{args.n}')
+# The results with the extra models go to a separate folder, so that the
+# folders read by make_tables.py only hold the models of the paper
+output = results_dir(args, ('models' if args.n is None else f'models_{args.n}') + ('_extra' if args.extra else ''))
 
 train, valid, test = load_split()
 if args.n is not None:
@@ -132,6 +137,9 @@ SKSURV_MODELS = {
     'RSF': lambda: RandomSurvivalForest(n_estimators=100, max_depth=10, min_samples_split=8, min_samples_leaf=3, max_leaf_nodes=10, random_state=SEED),
     'GB-COX': lambda: GradientBoostingSurvivalAnalysis(learning_rate=1, n_estimators=5, max_depth=10, min_samples_split=2, min_samples_leaf=6, max_leaf_nodes=50, random_state=SEED),
 }
+
+# Models that are not in the paper and are only run with --extra
+EXTRA_MODELS = ['EST']
 
 GRIDS = {
     'COX': (CoxPHSurvivalAnalysis, {'ties': ['breslow', 'efron']}),
@@ -230,15 +238,18 @@ summary, bootstrap = evaluate(sbkm, X_valid, y_valid, X_test, y_test, args)
 bootstrap.to_csv(os.path.join(output, 'sbkm.csv'), index=False)
 rows.append({'model': 'SBKM', **{key: summary[key] for key in summary if not key.startswith('SD')}})
 
-print('\n### BERAN')
-bandwidth, grid = beran_search()
-grid.to_csv(os.path.join(output, 'beran_grid.csv'), index=False)
-beran = fit_sbkm(X_train, y_train, args, similarity_fn='EX', weights=beran_weights(bandwidth))
-summary, bootstrap = evaluate(beran, X_valid, y_valid, X_test, y_test, args)
-bootstrap.to_csv(os.path.join(output, 'beran.csv'), index=False)
-rows.append({'model': 'BERAN', 'bandwidth': bandwidth, **{key: summary[key] for key in summary if not key.startswith('SD')}})
+if args.extra:
+    print('\n### BERAN')
+    bandwidth, grid = beran_search()
+    grid.to_csv(os.path.join(output, 'beran_grid.csv'), index=False)
+    beran = fit_sbkm(X_train, y_train, args, similarity_fn='EX', weights=beran_weights(bandwidth))
+    summary, bootstrap = evaluate(beran, X_valid, y_valid, X_test, y_test, args)
+    bootstrap.to_csv(os.path.join(output, 'beran.csv'), index=False)
+    rows.append({'model': 'BERAN', 'bandwidth': bandwidth, **{key: summary[key] for key in summary if not key.startswith('SD')}})
 
 for name, build in SKSURV_MODELS.items():
+    if name in EXTRA_MODELS and not args.extra:
+        continue
     print(f'\n### {name}')
     if args.grid:
         estimator, grid = GRIDS[name]

@@ -1,0 +1,162 @@
+% Tables of the paper with the reproduced values (likelihood: exact).
+% Each block replaces the tabular environment of the table with the given label.
+
+% ---------- Table \label{tab:pesos_norm} ----------
+\begin{tabular}{cc|c|c|c}
+\hline
+$\sum_i w_i$ & $s_w$ & $w_1$ & $w_2$ & $\sigma (t_m)$ \\ \hline
+\multirow{2}{*}{1} & EX & 0.72 & 0.28 & 0.38 (0.32, 0.44) \\
+ & FR & 0.74 & 0.26 & 0.32 (0.28, 0.37) \\ \hline
+\multirow{2}{*}{10} & EX & 6.87 & 3.13 & 2.94 (2.31, 3.61) \\
+ & FR & 6.93 & 3.07 & 1.36 (1.19, 1.53) \\ \hline
+\multirow{2}{*}{100} & EX & 74.74 & 25.26 & 7.60 (6.68, 8.47) \\
+ & FR & 68.07 & 31.93 & 3.47 (3.09, 3.77) \\ \hline
+\multirow{2}{*}{1000} & EX & 948.56 & 51.44 & 9.44 (8.31, 10.34) \\
+ & FR & 759.86 & 240.14 & 6.05 (5.53, 6.53) \\ \hline
+\end{tabular}
+
+% ---------- Table \label{tab:ci_sd_t} ----------
+\begin{tabular}{cc|c|c}
+\hline
+$\hat{t}$ & $s_w$ & $CI$ & $\sigma (\hat{t})$ \\ \hline
+\multirow{2}{*}{$t_m$} & EX & 0.772 (0.738, 0.806) & 7.60 (6.68, 8.47) \\
+ & FR & 0.774 (0.741, 0.806) & 3.47 (3.09, 3.77) \\ \hline
+\multirow{2}{*}{$t_{0.5}$} & EX & 0.763 (0.727, 0.797) & 8.15 (7.02, 9.35) \\
+ & FR & 0.762 (0.727, 0.796) & 3.51 (3.16, 3.85) \\ \hline
+\end{tabular}
+
+% ---------- Table \label{tab:pesos_q} ----------
+\begin{tabular}{cc|c|c|c}
+\hline
+$q$ & $s_w$ & $w_1$ & $w_2$ & $\sigma (t_m)$ \\ \hline
+\multirow{2}{*}{0.25} & EX & 57.25 & 42.75 & 1.68 (1.52, 1.81) \\
+ & FR & 60.78 & 39.22 & 0.67 (0.63, 0.72) \\ \hline
+\multirow{2}{*}{0.5} & EX & 67.19 & 32.81 & 4.95 (4.30, 5.60) \\
+ & FR & 62.57 & 37.43 & 1.48 (1.35, 1.60) \\ \hline
+\multirow{2}{*}{1} & EX & 74.74 & 25.26 & 7.60 (6.68, 8.47) \\
+ & FR & 68.07 & 31.93 & 3.47 (3.09, 3.77) \\ \hline
+\multirow{2}{*}{2} & EX & 83.02 & 16.98 & 8.26 (7.33, 9.15) \\
+ & FR & 74.59 & 25.41 & 6.60 (5.77, 7.35) \\ \hline
+\multirow{2}{*}{4} & EX & 87.18 & 12.82 & 8.43 (7.45, 9.33) \\
+ & FR & 81.43 & 18.57 & 7.97 (7.03, 8.84) \\ \hline
+\end{tabular}
+
+% ---------- Table \label{tab:pesos_p} ----------
+\begin{tabular}{cc|c|c|c}
+\hline
+$p$ & $s_w$ & $w_1$ & $w_2$ & $\sigma (t_m)$ \\ \hline
+0.25 & FR & 88.79 & 11.21 & 6.83 (6.16, 7.61) \\ \hline
+0.5 & FR & 85.46 & 14.54 & 5.78 (5.24, 6.45) \\ \hline
+\multirow{2}{*}{1} & EX & 88.55 & 11.45 & 9.82 (8.59, 10.80) \\
+ & FR & 68.75 & 31.25 & 3.29 (3.06, 3.52) \\ \hline
+\multirow{2}{*}{2} & EX & 67.19 & 32.81 & 4.95 (4.30, 5.60) \\
+ & FR & 62.57 & 37.43 & 1.48 (1.35, 1.60) \\ \hline
+\multirow{2}{*}{4} & EX & 60.36 & 39.64 & 1.51 (1.32, 1.69) \\
+ & FR & 61.89 & 38.11 & 0.74 (0.67, 0.81) \\ \hline
+\end{tabular}
+
+% ---------- Table \label{tab:dmpxdep} ----------
+\begin{tabular}{cc|c|c|c}
+\hline
+\multicolumn{2}{c|}{$d_w$} & $s_w$ & \textbf{CI} & \textbf{IBS} \\ \hline
+\multicolumn{1}{c|}{\multirow{8}{*}{WMD}} & $p = 0.25$ & FR & 0.701 (0.658, 0.743) & 0.143 (0.122, 0.169) \\ \cline{2-5}
+\multicolumn{1}{c|}{} & $p = 0.5$ & FR & 0.717 (0.670, 0.759) & 0.138 (0.119, 0.165) \\ \cline{2-5}
+\multicolumn{1}{c|}{} & \multirow{2}{*}{$p = 1.0$} & EX & 0.747 (0.705, 0.779) & 0.134 (0.112, 0.161) \\
+\multicolumn{1}{c|}{} &  & FR & 0.743 (0.703, 0.778) & 0.146 (0.125, 0.172) \\ \cline{2-5}
+\multicolumn{1}{c|}{} & \multirow{2}{*}{$p = 2.0$} & EX & 0.771 (0.738, 0.803) & 0.136 (0.116, 0.159) \\
+\multicolumn{1}{c|}{} &  & FR & 0.748 (0.710, 0.780) & 0.162 (0.138, 0.189) \\ \cline{2-5}
+\multicolumn{1}{c|}{} & \multirow{2}{*}{$p = 4.0$} & EX & 0.769 (0.736, 0.799) & 0.162 (0.138, 0.190) \\
+\multicolumn{1}{c|}{} &  & FR & 0.748 (0.711, 0.779) & 0.169 (0.145, 0.198) \\ \hline \hline
+\multicolumn{1}{c|}{\multirow{10}{*}{WED}} & \multirow{2}{*}{$q = 0.25$} & EX & 0.755 (0.717, 0.785) & 0.160 (0.136, 0.187) \\
+\multicolumn{1}{c|}{} &  & FR & 0.712 (0.674, 0.747) & 0.170 (0.145, 0.199) \\ \cline{2-5}
+\multicolumn{1}{c|}{} & \multirow{2}{*}{$q = 0.5$} & EX & 0.771 (0.738, 0.803) & 0.136 (0.116, 0.159) \\
+\multicolumn{1}{c|}{} &  & FR & 0.748 (0.710, 0.780) & 0.162 (0.138, 0.189) \\ \cline{2-5}
+\multicolumn{1}{c|}{} & \multirow{2}{*}{$q = 1.0$} & EX & 0.772 (0.738, 0.806) & 0.125 (0.107, 0.146) \\
+\multicolumn{1}{c|}{} &  & FR & 0.774 (0.741, 0.806) & 0.144 (0.124, 0.170) \\ \cline{2-5}
+\multicolumn{1}{c|}{} & \multirow{2}{*}{$q = 2.0$} & EX & 0.772 (0.737, 0.806) & 0.124 (0.105, 0.146) \\
+\multicolumn{1}{c|}{} &  & FR & 0.771 (0.737, 0.805) & 0.128 (0.110, 0.149) \\ \cline{2-5}
+\multicolumn{1}{c|}{} & \multirow{2}{*}{$q = 4.0$} & EX & 0.771 (0.735, 0.806) & 0.125 (0.106, 0.147) \\
+\multicolumn{1}{c|}{} &  & FR & 0.772 (0.737, 0.806) & 0.125 (0.106, 0.147) \\ \hline
+\end{tabular}
+
+% ---------- Table \label{tab:chuteinicial} ----------
+\begin{tabular}{c|c|c|c|c}
+\hline
+$s_w$ & $w_1$ & $w_2$ & \textbf{CI} & \textbf{IBS} \\ \hline
+EX & 74.74 (74.74, 74.74) & 25.26 (25.26, 25.26) & 0.774 (0.774, 0.774) & 0.125 (0.125, 0.125) \\ \hline
+FR & 68.07 (68.07, 68.07) & 31.93 (31.93, 31.93) & 0.776 (0.776, 0.776) & 0.145 (0.145, 0.145) \\ \hline
+\end{tabular}
+
+% ---------- Table \label{tab:metricasmodelos} ----------
+\begin{tabular}{c|cc|cc|cc}
+\cline{2-7}
+ & \multicolumn{2}{|c|}{\textbf{Train}} & \multicolumn{2}{c|}{\textbf{Validation}} & \multicolumn{2}{c}{\textbf{Test}} \\ \hline
+\multicolumn{1}{c|}{\textbf{Model}} & \multicolumn{1}{c|}{\textbf{CI}} & \textbf{IBS} & \multicolumn{1}{c|}{\textbf{CI}} & \textbf{IBS} & \multicolumn{1}{c|}{\textbf{CI}} & \textbf{IBS} \\ \hline
+\multicolumn{1}{l|}{KM} & \multicolumn{1}{c|}{-} & - & \multicolumn{1}{c|}{-} & - & \multicolumn{1}{c|}{0.500 (0.500, 0.500)} & 0.178 (0.153, 0.208) \\ \hline
+\multicolumn{1}{l|}{SBKM} & \multicolumn{1}{c|}{0.770} & 0.111 & \multicolumn{1}{c|}{0.778} & 0.121 & \multicolumn{1}{c|}{0.772 (0.738, 0.806)} & 0.125 (0.107, 0.146) \\ \hline
+\multicolumn{1}{l|}{COX} & \multicolumn{1}{c|}{0.770} & 0.123 & \multicolumn{1}{c|}{0.788} & 0.116 & \multicolumn{1}{c|}{0.775 (0.738, 0.808)} & 0.118 (0.102, 0.137) \\ \hline
+\multicolumn{1}{l|}{EN-COX} & \multicolumn{1}{c|}{0.769} & 0.123 & \multicolumn{1}{c|}{0.789} & 0.117 & \multicolumn{1}{c|}{0.774 (0.739, 0.808)} & 0.118 (0.102, 0.138) \\ \hline
+\multicolumn{1}{l|}{WEIBULL} & \multicolumn{1}{c|}{0.770} & 0.121 & \multicolumn{1}{c|}{0.789} & 0.113 & \multicolumn{1}{c|}{0.775 (0.739, 0.809)} & 0.116 (0.097, 0.137) \\ \hline
+\multicolumn{1}{l|}{ST} & \multicolumn{1}{c|}{0.740} & 0.119 & \multicolumn{1}{c|}{0.776} & 0.119 & \multicolumn{1}{c|}{0.722 (0.688, 0.758)} & 0.130 (0.110, 0.155) \\ \hline
+\multicolumn{1}{l|}{RSF} & \multicolumn{1}{c|}{0.789} & 0.118 & \multicolumn{1}{c|}{0.793} & 0.122 & \multicolumn{1}{c|}{0.762 (0.724, 0.798)} & 0.128 (0.110, 0.151) \\ \hline
+\multicolumn{1}{l|}{GB-COX} & \multicolumn{1}{c|}{0.873} & 0.080 & \multicolumn{1}{c|}{0.807} & 0.121 & \multicolumn{1}{c|}{0.726 (0.681, 0.767)} & 0.137 (0.113, 0.166) \\ \hline
+\end{tabular}
+
+% ---------- Table \label{tab:namostras} ----------
+\begin{tabular}{c|cc|cc|cc}
+\cline{2-7}
+ & \multicolumn{2}{|c|}{\textbf{Train}} & \multicolumn{2}{c|}{\textbf{Validation}} & \multicolumn{2}{c}{\textbf{Test}} \\ \hline
+\multicolumn{1}{c|}{$n$} & \multicolumn{1}{c|}{\textbf{CI}} & \textbf{IBS} & \multicolumn{1}{c|}{\textbf{CI}} & \textbf{IBS} & \multicolumn{1}{c|}{\textbf{CI}} & \textbf{IBS} \\ \hline
+\multicolumn{1}{c|}{25} & \multicolumn{1}{c|}{0.888} & 0.034 & \multicolumn{1}{c|}{0.647} & 0.257 & \multicolumn{1}{c|}{0.606 (0.551, 0.657)} & 0.244 (0.210, 0.275) \\ \hline
+\multicolumn{1}{c|}{50} & \multicolumn{1}{c|}{0.784} & 0.115 & \multicolumn{1}{c|}{0.648} & 0.172 & \multicolumn{1}{c|}{0.644 (0.590, 0.691)} & 0.171 (0.153, 0.190) \\ \hline
+\multicolumn{1}{c|}{100} & \multicolumn{1}{c|}{0.810} & 0.107 & \multicolumn{1}{c|}{0.752} & 0.137 & \multicolumn{1}{c|}{0.751 (0.713, 0.786)} & 0.127 (0.114, 0.142) \\ \hline
+\multicolumn{1}{c|}{250} & \multicolumn{1}{c|}{0.756} & 0.108 & \multicolumn{1}{c|}{0.776} & 0.128 & \multicolumn{1}{c|}{0.762 (0.727, 0.794)} & 0.121 (0.103, 0.142) \\ \hline
+\multicolumn{1}{c|}{560} & \multicolumn{1}{c|}{0.770} & 0.111 & \multicolumn{1}{c|}{0.778} & 0.121 & \multicolumn{1}{c|}{0.772 (0.738, 0.806)} & 0.125 (0.107, 0.146) \\ \hline
+\end{tabular}
+
+% ---------- Table \label{tab:metricasmodelos250} ----------
+\begin{tabular}{c|cc|cc|cc}
+\cline{2-7}
+ & \multicolumn{2}{|c|}{\textbf{Train}} & \multicolumn{2}{c|}{\textbf{Validation}} & \multicolumn{2}{c}{\textbf{Test}} \\ \hline
+\multicolumn{1}{c|}{\textbf{Model}} & \multicolumn{1}{c|}{\textbf{CI}} & \textbf{IBS} & \multicolumn{1}{c|}{\textbf{CI}} & \textbf{IBS} & \multicolumn{1}{c|}{\textbf{CI}} & \textbf{IBS} \\ \hline
+\multicolumn{1}{l|}{KM} & \multicolumn{1}{c|}{-} & - & \multicolumn{1}{c|}{-} & - & \multicolumn{1}{c|}{0.500 (0.500, 0.500)} & 0.179 (0.157, 0.206) \\ \hline
+\multicolumn{1}{l|}{SBKM} & \multicolumn{1}{c|}{0.756} & 0.108 & \multicolumn{1}{c|}{0.776} & 0.128 & \multicolumn{1}{c|}{0.762 (0.727, 0.794)} & 0.121 (0.103, 0.142) \\ \hline
+\multicolumn{1}{l|}{COX} & \multicolumn{1}{c|}{0.758} & 0.115 & \multicolumn{1}{c|}{0.788} & 0.120 & \multicolumn{1}{c|}{0.773 (0.738, 0.807)} & 0.118 (0.104, 0.137) \\ \hline
+\multicolumn{1}{l|}{EN-COX} & \multicolumn{1}{c|}{0.758} & 0.115 & \multicolumn{1}{c|}{0.788} & 0.121 & \multicolumn{1}{c|}{0.773 (0.737, 0.807)} & 0.119 (0.104, 0.137) \\ \hline
+\multicolumn{1}{l|}{WEIBULL} & \multicolumn{1}{c|}{0.758} & 0.112 & \multicolumn{1}{c|}{0.789} & 0.118 & \multicolumn{1}{c|}{0.773 (0.738, 0.808)} & 0.117 (0.101, 0.137) \\ \hline
+\multicolumn{1}{l|}{ST} & \multicolumn{1}{c|}{0.681} & 0.116 & \multicolumn{1}{c|}{0.676} & 0.131 & \multicolumn{1}{c|}{0.658 (0.612, 0.694)} & 0.136 (0.115, 0.160) \\ \hline
+\multicolumn{1}{l|}{RSF} & \multicolumn{1}{c|}{0.804} & 0.110 & \multicolumn{1}{c|}{0.763} & 0.126 & \multicolumn{1}{c|}{0.741 (0.704, 0.776)} & 0.127 (0.113, 0.144) \\ \hline
+\multicolumn{1}{l|}{GB-COX} & \multicolumn{1}{c|}{0.871} & 0.079 & \multicolumn{1}{c|}{0.744} & 0.141 & \multicolumn{1}{c|}{0.709 (0.668, 0.748)} & 0.140 (0.118, 0.166) \\ \hline
+\end{tabular}
+
+% ---------- Table \label{tab:pesosci250} ----------
+\begin{tabular}{c|c|c}
+\hline
+$n$ & $w_1$ & $w_2$ \\ \hline
+250 & 73.42 (71.47, 75.30) & 26.58 (24.70, 28.53) \\ \hline
+560 & 74.02 (72.28, 75.87) & 25.98 (24.13, 27.72) \\ \hline
+\end{tabular}
+
+% ---------- Table \label{tab:pesos_c} ----------
+\begin{tabular}{c|c|c|c}
+\hline
+Censoring rate & $w_1$ & $w_2$ & $\sigma (t_m)$ \\ \hline
+0.05 & 74.96 & 25.04 & 6.18 (5.15, 7.20) \\ \hline
+0.1 & 73.72 & 26.28 & 6.43 (5.35, 7.48) \\ \hline
+0.2 & 72.78 & 27.22 & 7.23 (6.10, 8.34) \\ \hline
+0.3 & 72.59 & 27.41 & 8.43 (7.25, 9.48) \\ \hline
+0.4 & 72.52 & 27.48 & 8.61 (7.60, 9.64) \\ \hline
+0.5 & 72.13 & 27.87 & 8.96 (8.00, 9.84) \\ \hline
+\end{tabular}
+
+% ---------- Table \label{tab:censoring_matched} ----------
+\begin{tabular}{c|c|c}
+\hline
+Censoring rate & \textbf{CI} & \textbf{IBS} \\ \hline
+0.05 & 0.796 (0.765, 0.824) & 0.092 (0.080, 0.115) \\ \hline
+0.1 & 0.788 (0.758, 0.812) & 0.097 (0.084, 0.112) \\ \hline
+0.2 & 0.764 (0.724, 0.796) & 0.118 (0.100, 0.141) \\ \hline
+0.3 & 0.752 (0.717, 0.783) & 0.140 (0.112, 0.170) \\ \hline
+0.4 & 0.759 (0.723, 0.795) & 0.168 (0.134, 0.204) \\ \hline
+0.5 & 0.740 (0.687, 0.778) & 0.205 (0.149, 0.266) \\ \hline
+\end{tabular}

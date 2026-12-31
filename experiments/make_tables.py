@@ -1,9 +1,10 @@
 """
 Builds the tables of the paper from the summaries written by the
 experiment scripts and compares every cell with the value printed in the
-first version of the paper (which used the legacy likelihood). Writes, in
+first version of the paper, which used the legacy likelihood. Writes, in
 data/results/<likelihood>/, tables.md and tables.tex with the reproduced
-tables and comparison.md with the cells that differ from the first version.
+tables and, in the legacy mode, comparison.md with the cells that differ
+from the first version.
 """
 import os
 
@@ -137,10 +138,13 @@ PAPER = {
 KEY_NAMES = {
     'pesos_norm': ['sum(w)', 's_w'], 'ci_sd_t': ['t_hat', 's_w'], 'pesos_q': ['q', 's_w'], 'pesos_p': ['p', 's_w'],
     'dmpxdep': ['d_w', 'p or q', 's_w'], 'chuteinicial': ['s_w'], 'metricasmodelos': ['Model'], 'namostras': ['n'],
-    'metricasmodelos250': ['Model'], 'pesosci250': ['n'], 'pesos_c': ['Censoring rate'],
+    'metricasmodelos250': ['Model'], 'pesosci250': ['n'], 'pesos_c': ['Censoring rate'], 'censoring_matched': ['Censoring rate'],
 }
 
 DECIMALS = {'w1': 2, 'w2': 2, 'SD': 2}  # everything else is printed with 3 decimals
+
+# Models of the baseline tables of the paper, in the order of the paper
+PAPER_MODELS = ['KM', 'SBKM', 'COX', 'EN-COX', 'WEIBULL', 'ST', 'RSF', 'GB-COX']
 
 
 # ---------------------------------------------------------------------------
@@ -178,11 +182,15 @@ def reproduced():
         models = load(folder)
         if models is not None:
             tables[name] = {}
-            for _, r in models.iterrows():
+            models = models.set_index('model')
+            for model in PAPER_MODELS:
+                if model not in models.index:
+                    continue
+                r = models.loc[model]
                 cells = {'Test CI': triple(r, 'Test CI'), 'Test BS': triple(r, 'Test BS')}
-                if r['model'] != 'KM':
+                if model != 'KM':
                     cells.update({c: r[c] for c in ['Train CI', 'Train BS', 'Valid CI', 'Valid BS']})
-                tables[name][(r['model'],)] = cells
+                tables[name][(model,)] = cells
 
     sampling = load('sampling')
     if sampling is not None:
@@ -201,6 +209,12 @@ def reproduced():
     if censored is not None:
         tables['pesos_c'] = {(float(r['censoring_rate']),): {'w1': r['w1'], 'w2': r['w2'], 'SD': triple(r, 'SD')}
                              for _, r in censored.iterrows()}
+        if 'Matched CI' in censored.columns:
+            # Test set resampled with the censoring rate of the training sample (not in the first version of the paper)
+            tables['censoring_matched'] = {(float(r['censoring_rate']),): {'Test CI': triple(r, 'Matched CI'), 'Test BS': triple(r, 'Matched BS'),
+                                                                         'KM BS': triple(r, 'Matched KM BS'),
+                                                                         'BS difference': triple(r, 'Matched BS difference')}
+                                           for _, r in censored.iterrows()}
 
     return tables
 
@@ -256,6 +270,7 @@ COLUMNS = {
     'namostras': ['Train CI', 'Train BS', 'Valid CI', 'Valid BS', 'Test CI', 'Test BS'],
     'metricasmodelos250': ['Train CI', 'Train BS', 'Valid CI', 'Valid BS', 'Test CI', 'Test BS'],
     'pesosci250': ['w1', 'w2'], 'pesos_c': ['w1', 'w2', 'SD'],
+    'censoring_matched': ['Test CI', 'Test BS'],
 }
 
 ours = reproduced()
@@ -265,25 +280,28 @@ for name, columns in COLUMNS.items():
         print(f'table {name}: no results yet')
         continue
     tables_md.append(f'## Table `{name}` (likelihood: {args.likelihood})\n\n' + markdown(name, ours[name], columns))
-    comparison.extend(differences(name, PAPER[name], ours[name]))
+    comparison.extend(differences(name, PAPER.get(name, {}), ours[name]))
 
 with open(os.path.join(output, 'tables.md'), 'w') as handle:
     handle.write('\n\n'.join(tables_md) + '\n')
 print('Tables written to', os.path.join(output, 'tables.md'))
 
-comparison = pd.DataFrame(comparison, columns=['table', 'row', 'cell', 'paper', 'reproduced'])
-with open(os.path.join(output, 'comparison.md'), 'w') as handle:
-    handle.write(f'# Cells that differ from the first version of the paper (likelihood: {args.likelihood})\n\n')
-    handle.write('Tolerance: one and a half units of the last digit printed in the paper.\n\n')
-    if len(comparison):
-        handle.write('| ' + ' | '.join(comparison.columns) + ' |\n|' + '---|' * len(comparison.columns) + '\n')
-        for _, r in comparison.iterrows():
-            handle.write('| ' + ' | '.join(str(v) for v in r.values) + ' |\n')
-    else:
-        handle.write('No differences.\n')
-print('Comparison written to', os.path.join(output, 'comparison.md'))
-with pd.option_context('display.width', 200, 'display.max_rows', 200):
-    print(comparison if len(comparison) else 'No differences from the paper.')
+# The first version of the paper used the legacy likelihood, so the cell-by-cell
+# comparison is only meaningful (and only written) in that mode
+if args.likelihood == 'legacy':
+    comparison = pd.DataFrame(comparison, columns=['table', 'row', 'cell', 'paper', 'reproduced'])
+    with open(os.path.join(output, 'comparison.md'), 'w') as handle:
+        handle.write(f'# Cells that differ from the first version of the paper (likelihood: {args.likelihood})\n\n')
+        handle.write('Tolerance: one and a half units of the last digit printed in the paper.\n\n')
+        if len(comparison):
+            handle.write('| ' + ' | '.join(comparison.columns) + ' |\n|' + '---|' * len(comparison.columns) + '\n')
+            for _, r in comparison.iterrows():
+                handle.write('| ' + ' | '.join(str(v) for v in r.values) + ' |\n')
+        else:
+            handle.write('No differences.\n')
+    print('Comparison written to', os.path.join(output, 'comparison.md'))
+    with pd.option_context('display.width', 200, 'display.max_rows', 200):
+        print(comparison if len(comparison) else 'No differences from the first version of the paper.')
 
 
 # ---------------------------------------------------------------------------
@@ -376,7 +394,6 @@ def tex_metrics(table, keys, first_header, align='l'):
     return '\n'.join(lines)
 
 
-MODELS = ['KM', 'SBKM', 'BERAN', 'COX', 'EN-COX', 'WEIBULL', 'ST', 'RSF', 'GB-COX']
 number = lambda value: f'{value:g}'  # noqa: E731
 
 tex = {}
@@ -394,15 +411,18 @@ if ours.get('dmpxdep'):
 if ours.get('chuteinicial'):
     tex['chuteinicial'] = tex_simple(ours['chuteinicial'], ['w1', 'w2', 'Test CI', 'Test BS'], '$s_w$ & $w_1$ & $w_2$ & \\textbf{CI} & \\textbf{IBS}')
 if ours.get('metricasmodelos'):
-    tex['metricasmodelos'] = tex_metrics(ours['metricasmodelos'], MODELS, '\\textbf{Model}')
+    tex['metricasmodelos'] = tex_metrics(ours['metricasmodelos'], PAPER_MODELS, '\\textbf{Model}')
 if ours.get('namostras'):
     tex['namostras'] = tex_metrics(ours['namostras'], [key[0] for key in ours['namostras']], '$n$', align='c')
 if ours.get('metricasmodelos250'):
-    tex['metricasmodelos250'] = tex_metrics(ours['metricasmodelos250'], MODELS, '\\textbf{Model}')
+    tex['metricasmodelos250'] = tex_metrics(ours['metricasmodelos250'], PAPER_MODELS, '\\textbf{Model}')
 if ours.get('pesosci250'):
     tex['pesosci250'] = tex_simple(ours['pesosci250'], ['w1', 'w2'], '$n$ & $w_1$ & $w_2$')
 if ours.get('pesos_c'):
     tex['pesos_c'] = tex_simple(ours['pesos_c'], ['w1', 'w2', 'SD'], 'Censoring rate & $w_1$ & $w_2$ & $\\sigma (t_m)$', first=number)
+if ours.get('censoring_matched'):
+    tex['censoring_matched'] = tex_simple(ours['censoring_matched'], ['Test CI', 'Test BS'],
+                                          'Censoring rate & \\textbf{CI} & \\textbf{IBS}', first=number)
 
 with open(os.path.join(output, 'tables.tex'), 'w') as handle:
     handle.write(f'% Tables of the paper with the reproduced values (likelihood: {args.likelihood}).\n')
